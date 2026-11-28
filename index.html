@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="ms"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>RANTAU CREATIVE | Tempahan</title>
+<style>
+:root{--bg:#0b0d10;--panel:#15191f;--line:#29313a;--gold:#d9b66f;--muted:#aab2bc;--white:#f5f5f2}*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 80% 0,#292319 0,transparent 35%),var(--bg);color:var(--white);font:15px/1.55 Arial,sans-serif}.wrap{max-width:1050px;margin:auto;padding:22px}.top{display:flex;justify-content:space-between;align-items:center;gap:15px;padding:14px 0 28px}.brand{font-weight:900;letter-spacing:3px;color:var(--gold);font-size:20px}.top a{color:var(--white);text-decoration:none;border:1px solid var(--line);padding:10px 14px;border-radius:9px}.hero{padding:42px 0 28px}.eyebrow{color:var(--gold);letter-spacing:3px;font-size:12px}.hero h1{font-size:clamp(34px,6vw,60px);line-height:1.05;margin:12px 0}.hero p{color:var(--muted);max-width:650px}.card{background:rgba(21,25,31,.96);border:1px solid var(--line);border-radius:18px;padding:24px;margin:20px 0}.card h2{margin:0 0 18px;font-size:21px}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}.field{display:flex;flex-direction:column;gap:7px}.wide{grid-column:1/-1}label{color:#dce0e5;font-size:13px}input,select,textarea{width:100%;background:#0d1116;border:1px solid #36404b;color:white;padding:13px;border-radius:9px;font:inherit;outline:none}input:focus,select:focus,textarea:focus{border-color:var(--gold)}textarea{min-height:120px;resize:vertical}.btn{background:var(--gold);color:#17130c;border:0;padding:14px 20px;border-radius:10px;font-weight:800;cursor:pointer}.btn:disabled{opacity:.5;cursor:wait}.hint,.muted{color:var(--muted);font-size:13px}.status{margin-top:14px;padding:13px;border-radius:9px;display:none;white-space:pre-wrap}.ok{display:block;background:#173325;color:#b7f0cc}.err{display:block;background:#3b2020;color:#ffc5c5}.footer{padding:28px 0;color:var(--muted);font-size:12px;text-align:center}@media(max-width:650px){.grid{grid-template-columns:1fr}.wide{grid-column:auto}.card{padding:17px}.top{align-items:flex-start}}
+</style></head><body><div class="wrap">
+<header class="top"><div class="brand">RANTAU CREATIVE</div><a href="/admin.html">Portal Admin</a></header>
+<section class="hero"><div class="eyebrow">DESIGN • PRINT • CREATIVE</div><h1>Idea anda,<br><span style="color:var(--gold)">kami realisasikan.</span></h1><p>Isi borang tempahan di bawah. Pihak RANTAU CREATIVE akan menyemak maklumat dan menghubungi anda untuk pengesahan harga serta proses seterusnya.</p></section>
+<form id="orderForm" class="card"><h2>Borang Tempahan</h2><div class="grid">
+<div class="field"><label>Nama penuh *</label><input name="customerName" required minlength="2" placeholder="Nama pelanggan"></div>
+<div class="field"><label>E-mel *</label><input name="customerEmail" type="email" required placeholder="nama@email.com"></div>
+<div class="field"><label>No. telefon *</label><input name="customerPhone" required placeholder="01X-XXXXXXX"></div>
+<div class="field"><label>Nama syarikat (jika ada)</label><input name="company" placeholder="Nama syarikat"></div>
+<div class="field"><label>Jenis servis *</label><select name="serviceType" required><option value="">Pilih servis</option><option>Reka Bentuk Grafik</option><option>Percetakan</option><option>Banner / Bunting</option><option>Sticker / Label</option><option>Business Card</option><option>Uniform / Sublimation</option><option>DTF Printing</option><option>Lain-lain</option></select></div>
+<div class="field"><label>Kuantiti *</label><input name="quantity" type="number" min="1" max="10000" value="1" required></div>
+<div class="field"><label>Tarikh diperlukan</label><input name="requestedDeadline" type="date"></div>
+<div class="field wide"><label>Butiran tempahan *</label><textarea name="description" required minlength="5" placeholder="Nyatakan saiz, bahan, warna, kuantiti dan arahan tambahan..."></textarea></div>
+<div class="field wide"><p class="hint">Nota: Penghantaran borang ini belum bermaksud tempahan disahkan. Harga dan maklumat bayaran hanya diberikan selepas semakan admin.</p><button class="btn" id="submitBtn" type="submit">HANTAR TEMPAHAN</button><div id="notice" class="status" role="status"></div></div>
+</div></form>
+<div class="footer">© <span id="year"></span> RANTAU CREATIVE. Semua hak cipta terpelihara.</div></div>
+<script>
+document.getElementById('year').textContent=new Date().getFullYear();
+const form=document.getElementById('orderForm'),btn=document.getElementById('submitBtn'),notice=document.getElementById('notice');
+form.addEventListener('submit',async e=>{e.preventDefault();notice.className='status';notice.textContent='';btn.disabled=true;btn.textContent='SEDANG MENGHANTAR...';
+const f=new FormData(form),data=Object.fromEntries(f.entries());data.quantity=Number(data.quantity);
+try{const r=await fetch('/api/orders',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});const j=await r.json();if(!r.ok)throw new Error(j.error||'Pesanan gagal dihantar.');
+notice.className='status ok';notice.textContent=`${j.message}\nNombor pesanan: ${j.order.order_number}\nSimpan nombor ini untuk rujukan. Pihak kami akan menghubungi anda selepas semakan.`;form.reset();
+}catch(err){notice.className='status err';notice.textContent='Tidak berjaya: '+err.message+'\nPastikan server dan pangkalan data telah diaktifkan.'}
+finally{btn.disabled=false;btn.textContent='HANTAR TEMPAHAN';}});
+</script></body></html>

@@ -1,0 +1,26 @@
+services:
+  - type: web
+    name: rantau-creative-system
+    runtime: node
+    plan: free
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: DATABASE_URL
+        fromDatabase:
+          name: rantau-creative-db
+          property: connectionString
+      - key: JWT_SECRET
+        generateValue: true
+      - key: BOOTSTRAP_SECRET
+        generateValue: true
+      - key: ADMIN_EMAIL
+        value: rantaucreative.my@gmail.com
+databases:
+  - name: rantau-creative-db
+    plan: basic-256mb
+    databaseName: rantaucreative
+    user: rantaucreative
